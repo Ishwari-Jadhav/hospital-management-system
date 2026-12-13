@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bills & Invoices')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('Bills & Payment Status', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <!-- Financial Summary Strip -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card p-3 h-100">
+                    <div class="text-muted small fw-medium mb-1">Total Billed</div>
+                    <h4 class="fw-bold mb-0 tabular-nums">$<span th:text="${#numbers.formatDecimal(totalBilled, 1, 2)}">0.00</span></h4>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 h-100">
+                    <div class="text-muted small fw-medium mb-1">Total Paid</div>
+                    <h4 class="fw-bold mb-0 text-hms-teal tabular-nums">$<span th:text="${#numbers.formatDecimal(totalPaid, 1, 2)}">0.00</span></h4>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 h-100">
+                    <div class="text-muted small fw-medium mb-1">Outstanding Balance</div>
+                    <h4 class="fw-bold mb-0 text-danger tabular-nums">$<span th:text="${#numbers.formatDecimal(outstandingBalance, 1, 2)}">0.00</span></h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="card overflow-hidden">
+            <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="fw-bold mb-0">Billing History &amp; Payment Status</h6>
+                    <small class="text-muted">View itemized visit charges, transaction references, and printable receipts</small>
+                </div>
+                <span class="badge badge-soft badge-soft-info tabular-nums" th:text="${#lists.size(bills)} + ' Invoices'">0 Invoices</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Specialist</th>
+                        <th>Visit Date</th>
+                        <th>Total Amount</th>
+                        <th>Payment Status</th>
+                        <th>Transaction Details</th>
+                        <th class="text-end">Receipt</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(bills)}">
+                        <td colspan="7" class="text-center text-muted py-5">No invoices generated yet.</td>
+                    </tr>
+                    <tr th:each="bill : ${bills}">
+                        <td class="text-muted fw-semibold tabular-nums" th:text="'INV-' + ${bill.id}">INV-1</td>
+                        <td>
+                            <div class="fw-semibold text-dark" th:text="${bill.appointment.doctor.user.fullName}">Doctor</div>
+                            <small class="text-muted" th:text="${bill.appointment.doctor.department.name}">Dept</small>
+                        </td>
+                        <td class="tabular-nums small" th:text="${bill.appointment.appointmentDate}">Date</td>
+                        <td class="fw-bold text-hms-primary tabular-nums">$<span th:text="${#numbers.formatDecimal(bill.totalAmount, 1, 2)}">0.00</span></td>
+                        <td>
+                            <span class="badge badge-soft"
+                                  th:classappend="${bill.paymentStatus.name() == 'PAID' ? 'badge-soft-success' : (bill.paymentStatus.name() == 'PENDING' ? 'badge-soft-warning' : 'badge-soft-danger')}"
+                                  th:text="${bill.paymentStatus}">PENDING</span>
+                        </td>
+                        <td class="small">
+                            <span th:if="${#lists.isEmpty(bill.payments)}" class="text-muted"
+                                  th:text="${bill.paymentStatus.name() == 'CANCELLED'} ? 'Invoice cancelled' : 'Pending settlement'"></span>
+                            <div th:each="pay : ${bill.payments}">
+                                <span class="fw-semibold" th:text="${pay.paymentMethod}">CARD</span> &bull;
+                                <span class="text-muted tabular-nums" th:text="${pay.transactionReference}">TXN</span>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/patient/bills/{id}/invoice(id=${bill.id})}" class="btn btn-sm btn-outline-hms">
+                                <i class="bi bi-printer me-1"></i> View / Print
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book Appointment')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('Book an Appointment', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <div class="row g-4">
+            <!-- Booking Form -->
+            <div class="col-lg-8">
+                <div class="card p-4 p-md-5">
+                    <div class="pb-3 mb-4 border-bottom">
+                        <h5 class="fw-bold mb-1">Schedule Your Consultation</h5>
+                        <p class="text-muted small mb-0">Choose your department, specialist, and preferred appointment slot.</p>
+                    </div>
+
+                    <form th:action="@{/patient/appointments/book}" th:object="${appointmentForm}" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">1. Select Department *</label>
+                                <select id="departmentSelect" th:field="*{departmentId}" class="form-select"
+                                        th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
+                                    <option value="">-- Choose Department --</option>
+                                    <option th:each="dept : ${departments}" th:value="${dept.id}" th:text="${dept.name}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{departmentId}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">2. Select Specialist *</label>
+                                <select id="doctorSelect" th:field="*{doctorId}" class="form-select"
+                                        th:classappend="${#fields.hasErrors('doctorId')} ? 'is-invalid'">
+                                    <option value="">-- Choose Specialist --</option>
+                                    <option th:each="doc : ${doctors}"
+                                            th:value="${doc.id}"
+                                            th:text="${doc.user.fullName} + ' (' + ${doc.specialization} + ') - $' + ${doc.consultationFee}"
+                                            th:attr="data-fee=${doc.consultationFee},data-days=${doc.availableDays},data-slot=${doc.availableTimeSlot}">
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{doctorId}"></div>
+                            </div>
+
+                            <div class="col-12">
+                                <div id="doctorInfoBox" class="alert bg-hms-blue-soft border-0 py-2 px-3 small d-none mb-0"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">3. Preferred Date *</label>
+                                <input id="appointmentDateInput" type="date" th:field="*{appointmentDate}" class="form-control"
+                                       th:attr="min=${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"
+                                       th:classappend="${#fields.hasErrors('appointmentDate')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{appointmentDate}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">4. Preferred Time *</label>
+                                <input id="appointmentTimeInput" type="time" th:field="*{appointmentTime}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('appointmentTime')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{appointmentTime}"></div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="small text-muted mb-2">Quick Time Slots:</div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-hms" data-time-slot="09:30">09:30 AM</button>
+                                    <button type="button" class="btn btn-sm btn-outline-hms" data-time-slot="10:30">10:30 AM</button>
+                                    <button type="button" class="btn btn-sm btn-outline-hms" data-time-slot="11:30">11:30 AM</button>
+                                    <button type="button" class="btn btn-sm btn-outline-hms" data-time-slot="14:00">02:00 PM</button>
+                                    <button type="button" class="btn btn-sm btn-outline-hms" data-time-slot="15:30">03:30 PM</button>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">5. Reason for Visit / Symptoms *</label>
+                                <textarea th:field="*{reason}" class="form-control" rows="3"
+                                          th:classappend="${#fields.hasErrors('reason')} ? 'is-invalid'"
+                                          placeholder="Briefly describe your symptoms, duration, or checkup purpose..."></textarea>
+                                <div class="invalid-feedback" th:errors="*{reason}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                            <a th:href="@{/patient/appointments}" class="btn btn-outline-hms">Cancel</a>
+                            <button type="submit" class="btn btn-hms px-4">
+                                <i class="bi bi-calendar2-check me-1"></i> Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Live Booking Summary -->
+            <div class="col-lg-4">
+                <div class="card p-4 sticky-top" style="top: 84px;">
+                    <div class="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom">
+                        <span class="icon-box bg-hms-teal-soft" style="width:38px;height:38px;font-size:1rem;">
+                            <i class="bi bi-clipboard2-pulse"></i>
+                        </span>
+                        <h6 class="fw-bold mb-0">Appointment Summary</h6>
+                    </div>
+
+                    <div class="d-grid gap-3 small mb-4">
+                        <div>
+                            <div class="text-muted">Specialist</div>
+                            <div id="summaryDoctor" class="fw-bold text-dark">Not selected yet</div>
+                        </div>
+                        <div>
+                            <div class="text-muted">Doctor Schedule</div>
+                            <div id="summarySchedule" class="fw-medium text-dark">Select a doctor</div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="text-muted">Date</div>
+                                <div id="summaryDate" class="fw-semibold tabular-nums">Choose a date</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted">Time</div>
+                                <div id="summaryTime" class="fw-semibold tabular-nums">Choose a time</div>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                            <span class="text-muted fw-semibold">Consultation Fee</span>
+                            <span id="summaryFee" class="fs-5 fw-bold text-hms-primary tabular-nums">$0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-3 bg-light small text-muted mb-0">
+                        <i class="bi bi-shield-check text-hms-teal me-1"></i>
+                        Double-booking protection is active. No payment is charged until consultation completion.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

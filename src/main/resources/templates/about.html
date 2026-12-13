@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('About Hospital')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: publicNavbar}"></nav>
+
+<!-- Header Banner -->
+<section class="hero-surface">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="eyebrow-pill mb-3"><i class="bi bi-building-check"></i> About CarePulse Hospital</span>
+                <h1 class="oryn-heading display-6 mb-3">Delivering Compassionate, Technology-Enabled Healthcare</h1>
+                <p class="lead text-muted mb-0">
+                    CarePulse Health combines experienced clinical teams with structured digital workflows so patients spend less time on paperwork and more time healing.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a th:href="@{/patient/appointments/book}" class="btn btn-hms btn-lg">
+                    Schedule a Visit <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Mission & Vision -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="mb-3">
+            <span class="oryn-eyebrow">01 &mdash; Mission &amp; Vision</span>
+        </div>
+        <div class="oryn-grid-frame mb-5" data-reveal>
+            <div class="row g-0">
+                <div class="col-md-6 oryn-grid-cell">
+                    <div class="oryn-num-index mb-3">001</div>
+                    <div class="icon-box bg-hms-blue-soft mb-3"><i class="bi bi-bullseye"></i></div>
+                    <h4 class="oryn-heading fs-5 mb-2">Our Mission</h4>
+                    <p class="text-muted small mb-0">
+                        To provide accessible, evidence-based, and affordable multi-specialty medical care supported by transparent digital records and timely specialist consultations.
+                    </p>
+                </div>
+                <div class="col-md-6 oryn-grid-cell">
+                    <div class="oryn-num-index mb-3">002</div>
+                    <div class="icon-box bg-hms-teal-soft mb-3"><i class="bi bi-eye"></i></div>
+                    <h4 class="oryn-heading fs-5 mb-2">Our Vision</h4>
+                    <p class="text-muted small mb-0">
+                        To set the benchmark for connected patient-first hospitals where clinical excellence, streamlined scheduling, and clear communication work together seamlessly.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Facilities & Infrastructure (Demo Overview) -->
+        <div class="mb-5" data-reveal>
+            <div class="mb-4">
+                <span class="oryn-eyebrow">02 &mdash; Clinical Infrastructure</span>
+                <h3 class="oryn-heading fs-3 mt-2 mb-1">Clinical Facilities &amp; Infrastructure</h3>
+                <p class="text-muted small mb-0">Representative hospital capabilities (Demo Information)</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card card-hover h-100 p-4">
+                        <div class="oryn-num-index mb-3">001</div>
+                        <div class="icon-box bg-hms-blue-soft mb-3"><i class="bi bi-truck"></i></div>
+                        <h6 class="oryn-heading fs-6 mb-2">24/7 Emergency &amp; Trauma</h6>
+                        <p class="text-muted small mb-0">Rapid-response emergency bays with dedicated triage physicians and critical care support.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card card-hover h-100 p-4">
+                        <div class="oryn-num-index mb-3">002</div>
+                        <div class="icon-box bg-hms-teal-soft mb-3"><i class="bi bi-lungs"></i></div>
+                        <h6 class="oryn-heading fs-6 mb-2">Modern ICU &amp; Monitoring</h6>
+                        <p class="text-muted small mb-0">Multi-parameter cardiac and post-operative intensive care suites with 1:1 nursing.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card card-hover h-100 p-4">
+                        <div class="oryn-num-index mb-3">003</div>
+                        <div class="icon-box bg-hms-blue-soft mb-3"><i class="bi bi-microscope"></i></div>
+                        <h6 class="oryn-heading fs-6 mb-2">Digital Diagnostics Lab</h6>
+                        <p class="text-muted small mb-0">Automated pathology, ECG, digital X-ray, and ultrasound reporting integrated with visits.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card card-hover h-100 p-4">
+                        <div class="oryn-num-index mb-3">004</div>
+                        <div class="icon-box bg-hms-teal-soft mb-3"><i class="bi bi-capsule"></i></div>
+                        <h6 class="oryn-heading fs-6 mb-2">In-House Pharmacy</h6>
+                        <p class="text-muted small mb-0">Direct digital prescription fulfillment with transparent itemized billing.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Location & Contact Card -->
+        <div class="card p-4 p-md-5 section-muted" data-reveal>
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-7">
+                    <span class="oryn-eyebrow">03 &mdash; Visit CarePulse</span>
+                    <h4 class="oryn-heading fs-4 mt-2 mb-2">Visit CarePulse Hospital</h4>
+                    <p class="text-muted small mb-3">120 HealthCare Way, Medical District &bull; Open 24/7 for Emergency Care</p>
+                    <div class="row g-3 small">
+                        <div class="col-sm-6">
+                            <div class="p-3 bg-white border rounded">
+                                <div class="fw-bold text-dark mb-1"><i class="bi bi-telephone text-hms-primary me-2"></i>Appointments Desk</div>
+                                <span class="text-muted">+1 (555) 234-8900</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 bg-white border rounded">
+                                <div class="fw-bold text-dark mb-1"><i class="bi bi-envelope text-hms-teal me-2"></i>Support Email</div>
+                                <span class="text-muted">care@carepulse-hms.demo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5 text-lg-end">
+                    <a th:href="@{/departments}" class="btn btn-outline-hms me-2">Browse Departments</a>
+                    <a th:href="@{/doctors}" class="btn btn-hms">Meet Our Doctors</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: publicFooter}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

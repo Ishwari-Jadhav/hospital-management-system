@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Patient Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('Patient Portal', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <!-- Welcome Card -->
+        <div class="card p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-circle avatar-circle-lg"
+                         th:text="${#strings.substring(patient.user.fullName, 0, 2).toUpperCase()}">PT</div>
+                    <div>
+                        <h4 class="fw-bold mb-1">Welcome back, <span th:text="${patient.user.fullName}">Patient</span></h4>
+                        <p class="text-muted small mb-0">
+                            Blood Group: <span class="badge badge-soft badge-soft-danger" th:text="${patient.bloodGroup} ?: 'Not set'">O+</span>
+                            &bull; Emergency Contact: <span class="tabular-nums" th:text="${patient.emergencyContact} ?: 'Not set'"></span>
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/doctors}" class="btn btn-outline-hms btn-sm">
+                        <i class="bi bi-search me-1"></i> Find Doctors
+                    </a>
+                    <a th:href="@{/departments}" class="btn btn-outline-hms btn-sm">
+                        <i class="bi bi-building me-1"></i> Departments
+                    </a>
+                    <a th:href="@{/patient/appointments/book}" class="btn btn-hms btn-sm">
+                        <i class="bi bi-calendar-plus me-1"></i> Book Appointment
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card card-hover p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small fw-medium mb-1">Pending Approval</div>
+                            <h3 class="fw-bold mb-0 text-warning tabular-nums" th:text="${pendingCount}">0</h3>
+                        </div>
+                        <div class="icon-box badge-soft-warning"><i class="bi bi-clock"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-hover p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small fw-medium mb-1">Confirmed Visits</div>
+                            <h3 class="fw-bold mb-0 text-hms-primary tabular-nums" th:text="${confirmedCount}">0</h3>
+                        </div>
+                        <div class="icon-box bg-hms-blue-soft"><i class="bi bi-calendar2-check"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-hover p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small fw-medium mb-1">Completed Visits</div>
+                            <h3 class="fw-bold mb-0 text-hms-teal tabular-nums" th:text="${completedCount}">0</h3>
+                        </div>
+                        <div class="icon-box bg-hms-teal-soft"><i class="bi bi-file-medical"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Appointments -->
+        <div class="card overflow-hidden">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 px-4 border-bottom">
+                <div>
+                    <h6 class="fw-bold mb-0">My Recent Appointments</h6>
+                    <small class="text-muted">Track visit statuses, prescriptions, and invoices</small>
+                </div>
+                <a th:href="@{/patient/appointments}" class="btn btn-sm btn-outline-hms">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>Specialist</th>
+                        <th>Department</th>
+                        <th>Schedule</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(appointments)}">
+                        <td colspan="4" class="text-center text-muted py-5">
+                            No appointments yet. <a th:href="@{/patient/appointments/book}" class="text-hms-primary fw-semibold">Book your first consultation</a>.
+                        </td>
+                    </tr>
+                    <tr th:each="appt : ${appointments}">
+                        <td class="fw-semibold text-dark" th:text="${appt.doctor.user.fullName}">Doctor</td>
+                        <td><span class="badge badge-soft badge-soft-info" th:text="${appt.doctor.department.name}">Dept</span></td>
+                        <td class="tabular-nums small" th:text="${appt.appointmentDate} + ' • ' + ${appt.appointmentTime}">Date</td>
+                        <td>
+                            <span class="badge badge-soft"
+                                  th:classappend="${appt.status.name() == 'PENDING' ? 'badge-soft-warning' : (appt.status.name() == 'CONFIRMED' ? 'badge-soft-info' : (appt.status.name() == 'COMPLETED' ? 'badge-soft-success' : 'badge-soft-danger'))}"
+                                  th:text="${appt.status}">STATUS</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

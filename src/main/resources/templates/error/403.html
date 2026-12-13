@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access Denied')}"></head>
+<body class="section-muted d-flex align-items-center min-vh-100">
+<div class="container text-center">
+    <div class="card p-5 mx-auto shadow-sm" style="max-width: 520px;">
+        <div class="icon-box badge-soft-danger mx-auto mb-3" style="width:64px;height:64px;font-size:1.75rem;">
+            <i class="bi bi-shield-lock"></i>
+        </div>
+        <h3 class="fw-bold mb-2">403 — Access Denied</h3>
+        <p class="text-muted small mb-4" th:text="${errorMessage} ?: 'You do not have permission to view this resource.'">Access denied.</p>
+        <div class="d-flex justify-content-center gap-2">
+            <a th:href="@{/dashboard}" class="btn btn-hms">Return to Dashboard</a>
+            <a th:href="@{/}" class="btn btn-outline-hms">Public Home</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

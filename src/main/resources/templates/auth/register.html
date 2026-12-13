@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Patient Registration')}"></head>
+<body class="section-muted d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: publicNavbar}"></nav>
+
+<div class="container py-5 my-auto">
+    <div class="row justify-content-center">
+        <div class="col-xl-11">
+            <div class="card overflow-hidden border shadow-sm">
+                <div class="row g-0">
+                    <!-- Left Trust Panel -->
+                    <div class="col-lg-4 auth-split-panel p-4 p-md-5 d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="oryn-eyebrow text-white opacity-75 mb-3">
+                                <i class="bi bi-person-plus me-1"></i> Patient Onboarding
+                            </span>
+                            <h3 class="oryn-heading text-white fs-3 mb-3">Create Your Health Account</h3>
+                            <p class="opacity-75 small mb-4">
+                                Register once to book doctor consultations, track visit status, and download prescriptions and invoices anytime.
+                            </p>
+                            <ul class="list-unstyled small d-grid gap-3 opacity-90">
+                                <li><i class="bi bi-check2-circle me-2"></i>24/7 online appointment booking</li>
+                                <li><i class="bi bi-check2-circle me-2"></i>Verified specialist schedules</li>
+                                <li><i class="bi bi-check2-circle me-2"></i>Printable prescriptions &amp; invoices</li>
+                            </ul>
+                        </div>
+                        <div class="small opacity-75 pt-4 border-top border-white border-opacity-25">
+                            Already registered? <a th:href="@{/login}" class="text-white fw-bold">Sign in here</a>
+                        </div>
+                    </div>
+
+                    <!-- Right Registration Form -->
+                    <div class="col-lg-8 p-4 p-md-5 bg-white">
+                        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+                        <span class="oryn-eyebrow mb-1">01 &mdash; Registration</span>
+                        <h3 class="oryn-heading fs-3 mb-1">Patient Registration</h3>
+                        <p class="text-muted small mb-4">Fields marked with * are required.</p>
+
+                        <form th:action="@{/register}" th:object="${patient}" method="post">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Full Name *</label>
+                                    <input type="text" th:field="*{fullName}" class="form-control" placeholder="John Carter"
+                                           th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Email Address *</label>
+                                    <input type="email" th:field="*{email}" class="form-control" placeholder="john@example.com"
+                                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Password *</label>
+                                    <div class="input-group">
+                                        <input id="regPassword" type="password" th:field="*{password}" class="form-control" placeholder="Min. 6 characters"
+                                               th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                                        <button class="btn btn-outline-secondary" type="button" data-toggle-password="regPassword">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <div class="invalid-feedback" th:errors="*{password}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone Number *</label>
+                                    <input type="text" th:field="*{phone}" class="form-control" placeholder="+1-555-0199"
+                                           th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:errors="*{phone}"></div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Date of Birth *</label>
+                                    <input type="date" th:field="*{dateOfBirth}" class="form-control"
+                                           th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:errors="*{dateOfBirth}"></div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Gender *</label>
+                                    <select th:field="*{gender}" class="form-select"
+                                            th:classappend="${#fields.hasErrors('gender')} ? 'is-invalid'">
+                                        <option value="">-- Select --</option>
+                                        <option th:each="g : ${genders}" th:value="${g}" th:text="${g}"></option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{gender}"></div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Blood Group</label>
+                                    <input type="text" th:field="*{bloodGroup}" class="form-control" placeholder="e.g. O+">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Emergency Contact</label>
+                                    <input type="text" th:field="*{emergencyContact}" class="form-control" placeholder="+1-555-0299">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Residential Address</label>
+                                    <input type="text" th:field="*{address}" class="form-control" placeholder="Street, City">
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a th:href="@{/}" class="btn btn-outline-hms">Cancel</a>
+                                <button type="submit" class="btn btn-hms px-4 fw-semibold">
+                                    Create Account <i class="bi bi-check2 ms-1"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

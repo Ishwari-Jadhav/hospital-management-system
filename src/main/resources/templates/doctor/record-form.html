@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Consultation & Prescription')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('Consultation & Prescription', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <div class="card p-4 p-md-5 mx-auto" style="max-width: 840px;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-circle"
+                         th:text="${#strings.substring(appointment.patient.user.fullName, 0, 2).toUpperCase()}">PT</div>
+                    <div>
+                        <h5 class="fw-bold mb-1" th:text="${appointment.patient.user.fullName}">Patient Name</h5>
+                        <div class="small text-muted tabular-nums">
+                            Visit: <span th:text="${appointment.appointmentDate} + ' • ' + ${appointment.appointmentTime}"></span>
+                            &bull; Blood Group: <span class="badge badge-soft badge-soft-danger" th:text="${appointment.patient.bloodGroup} ?: 'N/A'"></span>
+                        </div>
+                    </div>
+                </div>
+                <span class="badge badge-soft badge-soft-info" th:text="${appointment.status}">STATUS</span>
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border mb-4 small">
+                <span class="fw-bold text-dark">Chief Complaint / Reason:</span>
+                <span class="text-muted" th:text="${appointment.reason}"></span>
+            </div>
+
+            <form th:action="@{/doctor/appointments/{id}/record(id=${appointment.id})}" th:object="${recordForm}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Clinical Diagnosis *</label>
+                    <textarea th:field="*{diagnosis}" class="form-control" rows="3"
+                              th:classappend="${#fields.hasErrors('diagnosis')} ? 'is-invalid'"
+                              placeholder="Enter primary clinical findings and diagnosis..."></textarea>
+                    <div class="invalid-feedback" th:errors="*{diagnosis}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Prescription (Medications, Dosage &amp; Duration) *</label>
+                    <textarea th:field="*{prescription}" class="form-control" rows="4"
+                              th:classappend="${#fields.hasErrors('prescription')} ? 'is-invalid'"
+                              placeholder="e.g. Paracetamol 500mg — 1 tablet twice daily after meals for 5 days"></textarea>
+                    <div class="invalid-feedback" th:errors="*{prescription}"></div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Doctor Notes / Follow-Up Advice</label>
+                    <textarea th:field="*{doctorNotes}" class="form-control" rows="2"
+                              placeholder="Dietary advice, lab tests, or follow-up timeline..."></textarea>
+                </div>
+
+                <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                    <a th:href="@{/doctor/appointments}" class="btn btn-outline-hms">Back to Queue</a>
+                    <button type="submit" class="btn btn-hms px-4">
+                        <i class="bi bi-check2-circle me-1"></i> Complete Visit &amp; Save Rx
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

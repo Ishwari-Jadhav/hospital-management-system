@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Doctor Profile')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('Profile & Schedule', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <div class="card p-4 p-md-5 mx-auto" style="max-width: 780px;">
+            <div class="d-flex align-items-center gap-3 pb-4 mb-4 border-bottom">
+                <div class="avatar-circle avatar-circle-lg"
+                     th:text="${#strings.substring(doctor.user.fullName, 0, 2).toUpperCase()}">DR</div>
+                <div>
+                    <h4 class="fw-bold mb-1" th:text="${doctor.user.fullName}">Doctor</h4>
+                    <div class="small text-muted">
+                        <span class="badge badge-soft badge-soft-info me-1" th:text="${doctor.department.name}">Dept</span>
+                        <span th:text="${doctor.specialization}">Spec</span> &bull;
+                        Fee: <strong class="text-hms-primary tabular-nums">$<span th:text="${doctor.consultationFee}">80</span></strong>
+                    </div>
+                </div>
+            </div>
+
+            <form th:action="@{/doctor/profile}" th:object="${profileForm}" method="post">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" th:field="*{fullName}" class="form-control"
+                               th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Phone Number *</label>
+                        <input type="text" th:field="*{phone}" class="form-control"
+                               th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{phone}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Available Days *</label>
+                        <input type="text" th:field="*{availableDays}" class="form-control" placeholder="e.g. Mon - Fri"
+                               th:classappend="${#fields.hasErrors('availableDays')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{availableDays}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Available Time Slot *</label>
+                        <input type="text" th:field="*{availableTimeSlot}" class="form-control" placeholder="e.g. 09:00 AM - 03:00 PM"
+                               th:classappend="${#fields.hasErrors('availableTimeSlot')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{availableTimeSlot}"></div>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-top text-end">
+                    <button type="submit" class="btn btn-hms px-4">Save Profile &amp; Schedule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

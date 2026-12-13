@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Unexpected Error')}"></head>
+<body class="section-muted d-flex align-items-center min-vh-100">
+<div class="container text-center">
+    <div class="card p-5 mx-auto shadow-sm" style="max-width: 520px;">
+        <div class="icon-box badge-soft-warning mx-auto mb-3" style="width:64px;height:64px;font-size:1.75rem;">
+            <i class="bi bi-exclamation-triangle"></i>
+        </div>
+        <h3 class="fw-bold mb-2" th:text="${errorTitle} ?: 'Something Went Wrong'">500 — Unexpected Error</h3>
+        <p class="text-muted small mb-4" th:text="${errorMessage} ?: 'An unexpected error occurred. Please try again.'">Error</p>
+        <div class="d-flex justify-content-center gap-2">
+            <a th:href="@{/}" class="btn btn-hms">Go Home</a>
+            <a th:href="@{/dashboard}" class="btn btn-outline-hms">My Portal</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

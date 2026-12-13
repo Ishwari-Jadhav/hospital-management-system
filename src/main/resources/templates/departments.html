@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Department Directory')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: publicNavbar}"></nav>
+
+<div class="section-muted flex-grow-1 py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-uppercase small fw-bold text-hms-teal">Clinical Units</span>
+                <h2 class="fw-bold mb-1 mt-1">Department Directory</h2>
+                <p class="text-muted mb-0">Select a medical department to explore specialists and book your consultation.</p>
+            </div>
+            <div style="min-width: 280px;">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input id="cardSearchInput" type="text" class="form-control border-start-0" placeholder="Search departments...">
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(departments)}" class="card p-5 text-center text-muted">
+            <i class="bi bi-building display-4 mb-2"></i>
+            <p class="mb-0">No departments are currently listed.</p>
+        </div>
+
+        <div class="row g-4" th:unless="${#lists.isEmpty(departments)}">
+            <div class="col-md-6 col-lg-4" th:each="dept : ${departments}" data-filter-card>
+                <div class="card card-hover h-100 p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="icon-box bg-hms-blue-soft">
+                            <i class="bi bi-hospital"></i>
+                        </div>
+                        <span class="badge badge-soft badge-soft-info tabular-nums">
+                            <span th:text="${doctorCounts[dept.id]} ?: 0">0</span> Specialists
+                        </span>
+                    </div>
+                    <h5 class="fw-bold mb-2" th:text="${dept.name}">Cardiology</h5>
+                    <p class="text-muted small mb-4" th:text="${dept.description} ?: 'Specialized diagnostic and treatment services.'">Description</p>
+
+                    <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
+                        <span class="small text-muted"><i class="bi bi-check2-circle text-hms-teal me-1"></i>OPD Available</span>
+                        <a th:href="@{/doctors(departmentId=${dept.id})}" class="btn btn-sm btn-outline-hms">
+                            View Doctors <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="noSearchResults" class="card p-5 text-center text-muted d-none mt-3">
+            <i class="bi bi-search display-5 mb-2"></i>
+            <p class="mb-0">No departments match your search.</p>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: publicFooter}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Appointments')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('My Appointments', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div class="d-flex flex-wrap gap-2">
+                <div class="input-group" style="width: 260px;">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input id="tableSearch" type="text" class="form-control border-start-0" placeholder="Search doctor or reason...">
+                </div>
+                <form th:action="@{/patient/appointments}" method="get">
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Statuses</option>
+                        <option th:each="s : ${statuses}"
+                                th:value="${s}"
+                                th:text="${s}"
+                                th:selected="${selectedStatus != null and selectedStatus == s}">
+                        </option>
+                    </select>
+                </form>
+            </div>
+            <a th:href="@{/patient/appointments/book}" class="btn btn-hms">
+                <i class="bi bi-calendar-plus me-1"></i> New Appointment
+            </a>
+        </div>
+
+        <div class="card overflow-hidden">
+            <div class="table-responsive">
+                <table id="searchableTable" class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Specialist</th>
+                        <th>Schedule</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(appointments)}" data-empty-row="true">
+                        <td colspan="6" class="text-center text-muted py-5">No appointments found for the selected filter.</td>
+                    </tr>
+                    <tr th:each="appt : ${appointments}">
+                        <td class="text-muted fw-semibold tabular-nums" th:text="'#' + ${appt.id}">#1</td>
+                        <td>
+                            <div class="fw-semibold text-dark" th:text="${appt.doctor.user.fullName}">Doctor</div>
+                            <small class="text-muted" th:text="${appt.doctor.department.name}">Dept</small>
+                        </td>
+                        <td class="tabular-nums small">
+                            <div th:text="${appt.appointmentDate}">Date</div>
+                            <span class="text-muted" th:text="${appt.appointmentTime}">Time</span>
+                        </td>
+                        <td class="small text-muted" style="max-width: 240px;" th:text="${appt.reason}">Reason</td>
+                        <td>
+                            <span class="badge badge-soft"
+                                  th:classappend="${appt.status.name() == 'PENDING' ? 'badge-soft-warning' : (appt.status.name() == 'CONFIRMED' ? 'badge-soft-info' : (appt.status.name() == 'COMPLETED' ? 'badge-soft-success' : 'badge-soft-danger'))}"
+                                  th:text="${appt.status}">STATUS</span>
+                            <div class="small text-muted mt-1"
+                                 th:text="${appt.status.name() == 'PENDING' ? 'Awaiting confirmation' : (appt.status.name() == 'CONFIRMED' ? 'Scheduled & confirmed' : (appt.status.name() == 'COMPLETED' ? 'Consultation completed' : 'Visit cancelled'))}">
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <form th:if="${appt.status.name() == 'PENDING' or appt.status.name() == 'CONFIRMED'}"
+                                      th:action="@{/patient/appointments/{id}/cancel(id=${appt.id})}" method="post"
+                                      onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                </form>
+                                <a th:if="${appt.medicalRecord != null}"
+                                   th:href="@{/patient/records/{id}/print(id=${appt.medicalRecord.id})}"
+                                   class="btn btn-sm btn-outline-hms">View Rx</a>
+                                <a th:if="${appt.bill != null}"
+                                   th:href="@{/patient/bills/{id}/invoice(id=${appt.bill.id})}"
+                                   class="btn btn-sm btn-outline-hms">Invoice</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

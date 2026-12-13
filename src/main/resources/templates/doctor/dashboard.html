@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Doctor Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('Doctor Workspace', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <!-- Physician Header Card -->
+        <div class="card p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-circle avatar-circle-lg"
+                         th:text="${#strings.substring(doctor.user.fullName, 0, 2).toUpperCase()}">DR</div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <h4 class="fw-bold mb-0" th:text="${doctor.user.fullName}">Dr. Aarav Sharma</h4>
+                            <span class="badge badge-soft badge-soft-info" th:text="${doctor.department.name}">Cardiology</span>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            <span th:text="${doctor.specialization}">Specialization</span> &bull;
+                            Schedule: <strong class="text-dark" th:text="${doctor.availableDays}">Mon-Fri</strong>
+                            (<span th:text="${doctor.availableTimeSlot}">9am-3pm</span>)
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/doctor/history}" class="btn btn-outline-hms btn-sm">
+                        <i class="bi bi-journal-medical me-1"></i> Consultation History
+                    </a>
+                    <a th:href="@{/doctor/profile}" class="btn btn-hms btn-sm">
+                        <i class="bi bi-clock-history me-1"></i> Update Schedule
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="card card-hover p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small fw-medium mb-1">Today's Appointments</div>
+                            <h3 class="fw-bold mb-0 text-hms-primary tabular-nums" th:text="${todaysCount}">0</h3>
+                        </div>
+                        <div class="icon-box bg-hms-blue-soft"><i class="bi bi-calendar-day"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card card-hover p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small fw-medium mb-1">Pending Requests</div>
+                            <h3 class="fw-bold mb-0 text-warning tabular-nums" th:text="${pendingCount}">0</h3>
+                        </div>
+                        <div class="icon-box badge-soft-warning"><i class="bi bi-hourglass-split"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card card-hover p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small fw-medium mb-1">Confirmed Visits</div>
+                            <h3 class="fw-bold mb-0 text-hms-primary tabular-nums" th:text="${confirmedCount}">0</h3>
+                        </div>
+                        <div class="icon-box bg-hms-blue-soft"><i class="bi bi-calendar2-check"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card card-hover p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small fw-medium mb-1">Completed Visits</div>
+                            <h3 class="fw-bold mb-0 text-hms-teal tabular-nums" th:text="${completedCount}">0</h3>
+                        </div>
+                        <div class="icon-box bg-hms-teal-soft"><i class="bi bi-check2-circle"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Appointments -->
+        <div class="card overflow-hidden mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 px-4 border-bottom">
+                <div>
+                    <h6 class="fw-bold mb-0">Today's Schedule</h6>
+                    <small class="text-muted tabular-nums" th:text="${#temporals.format(#temporals.createNow(), 'EEEE, dd MMM yyyy')}">Today</small>
+                </div>
+                <a th:href="@{/doctor/appointments(date=${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')})}"
+                   class="btn btn-sm btn-outline-hms">Filter Today</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Patient</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(todaysAppointments)}">
+                        <td colspan="5" class="text-center text-muted py-4">No appointments scheduled for today.</td>
+                    </tr>
+                    <tr th:each="appt : ${todaysAppointments}">
+                        <td class="fw-semibold tabular-nums" th:text="${appt.appointmentTime}">10:00</td>
+                        <td>
+                            <a th:href="@{/doctor/patients/{id}(id=${appt.patient.id})}"
+                               class="fw-semibold text-hms-primary text-decoration-none"
+                               th:text="${appt.patient.user.fullName}">Patient</a>
+                        </td>
+                        <td class="small text-muted" th:text="${appt.reason}">Reason</td>
+                        <td>
+                            <span class="badge badge-soft"
+                                  th:classappend="${appt.status.name() == 'PENDING' ? 'badge-soft-warning' : (appt.status.name() == 'CONFIRMED' ? 'badge-soft-info' : (appt.status.name() == 'COMPLETED' ? 'badge-soft-success' : 'badge-soft-danger'))}"
+                                  th:text="${appt.status}">STATUS</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:if="${appt.status.name() != 'CANCELLED'}"
+                               th:href="@{/doctor/appointments/{id}/record(id=${appt.id})}"
+                               class="btn btn-sm btn-hms">Consult &amp; Rx</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Queue -->
+        <div class="card overflow-hidden">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 px-4 border-bottom">
+                <div>
+                    <h6 class="fw-bold mb-0">Recent Assigned Appointments</h6>
+                    <small class="text-muted">Click any patient name to view authorized clinical history</small>
+                </div>
+                <a th:href="@{/doctor/appointments}" class="btn btn-sm btn-outline-hms">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Date &amp; Time</th>
+                        <th>Reason for Visit</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(appointments)}">
+                        <td colspan="5" class="text-center text-muted py-5">No appointments assigned yet.</td>
+                    </tr>
+                    <tr th:each="appt : ${appointments}">
+                        <td>
+                            <a th:href="@{/doctor/patients/{id}(id=${appt.patient.id})}"
+                               class="fw-semibold text-hms-primary text-decoration-none"
+                               th:text="${appt.patient.user.fullName}">Patient</a>
+                            <div class="small text-muted tabular-nums" th:text="${appt.patient.user.phone}">Phone</div>
+                        </td>
+                        <td class="tabular-nums small" th:text="${appt.appointmentDate} + ' • ' + ${appt.appointmentTime}">Date</td>
+                        <td class="small text-muted" style="max-width: 260px;" th:text="${appt.reason}">Reason</td>
+                        <td>
+                            <span class="badge badge-soft"
+                                  th:classappend="${appt.status.name() == 'PENDING' ? 'badge-soft-warning' : (appt.status.name() == 'CONFIRMED' ? 'badge-soft-info' : (appt.status.name() == 'COMPLETED' ? 'badge-soft-success' : 'badge-soft-danger'))}"
+                                  th:text="${appt.status}">STATUS</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:if="${appt.status.name() == 'CONFIRMED' or appt.status.name() == 'COMPLETED'}"
+                               th:href="@{/doctor/appointments/{id}/record(id=${appt.id})}"
+                               class="btn btn-sm btn-hms">
+                                <span th:text="${appt.medicalRecord != null} ? 'Update Rx' : 'Consult & Rx'">Consult</span>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

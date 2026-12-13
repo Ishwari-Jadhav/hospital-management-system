@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Doctor Management')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('Doctor Management', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <form th:action="@{/admin/doctors}" method="get" class="d-flex flex-wrap gap-2">
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control" style="width: 240px;"
+                       placeholder="Search name, email, specialty...">
+                <select name="departmentId" class="form-select" style="width: 200px;" onchange="this.form.submit()">
+                    <option value="">All Departments</option>
+                    <option th:each="dept : ${departments}" th:value="${dept.id}" th:text="${dept.name}"
+                            th:selected="${selectedDepartmentId != null and selectedDepartmentId == dept.id}"></option>
+                </select>
+                <button type="submit" class="btn btn-outline-hms">Filter</button>
+                <a th:if="${!keyword.isEmpty() or selectedDepartmentId != null}" th:href="@{/admin/doctors}" class="btn btn-outline-secondary">Reset</a>
+            </form>
+            <a th:href="@{/admin/doctors/new}" class="btn btn-hms">
+                <i class="bi bi-person-plus me-1"></i> Add New Doctor
+            </a>
+        </div>
+
+        <div class="card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>Specialist</th>
+                        <th>Department</th>
+                        <th>Credentials</th>
+                        <th>Fee</th>
+                        <th>Availability</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(doctors)}">
+                        <td colspan="7" class="text-center text-muted py-5">No doctors match your criteria.</td>
+                    </tr>
+                    <tr th:each="doc : ${doctors}">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-circle" style="width:36px;height:36px;font-size:0.8rem;"
+                                     th:text="${#strings.substring(doc.user.fullName, 0, 2).toUpperCase()}">DR</div>
+                                <div>
+                                    <div class="fw-semibold text-dark" th:text="${doc.user.fullName}">Name</div>
+                                    <small class="text-muted" th:text="${doc.user.email}">Email</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-soft badge-soft-info" th:text="${doc.department.name}">Dept</span>
+                            <div class="small text-muted mt-1" th:text="${doc.specialization}">Spec</div>
+                        </td>
+                        <td>
+                            <div class="fw-medium" th:text="${doc.qualification}">MD</div>
+                            <small class="text-muted tabular-nums" th:text="${doc.experienceYears} + ' yrs exp'"></small>
+                        </td>
+                        <td class="fw-semibold tabular-nums">$<span th:text="${doc.consultationFee}">80</span></td>
+                        <td class="small">
+                            <div th:text="${doc.availableDays}">Mon-Fri</div>
+                            <span class="text-muted" th:text="${doc.availableTimeSlot}">9-3</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-soft"
+                                  th:classappend="${doc.user.enabled} ? 'badge-soft-success' : 'badge-soft-neutral'"
+                                  th:text="${doc.user.enabled} ? 'Active' : 'Disabled'">Active</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a th:href="@{/admin/doctors/{id}/edit(id=${doc.id})}" class="btn btn-sm btn-outline-hms">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form th:action="@{/admin/doctors/{id}/toggle(id=${doc.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm"
+                                            th:classappend="${doc.user.enabled} ? 'btn-outline-warning' : 'btn-outline-success'"
+                                            th:text="${doc.user.enabled} ? 'Disable' : 'Enable'">Toggle</button>
+                                </form>
+                                <form th:action="@{/admin/doctors/{id}/delete(id=${doc.id})}" method="post"
+                                      onsubmit="return confirm('Are you sure you want to delete this doctor?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Doctor">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${doctorPage.totalPages > 1}" class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+                <small class="text-muted tabular-nums">
+                    Showing <span th:text="${doctorPage.numberOfElements}">0</span> of <span th:text="${doctorPage.totalElements}">0</span> doctors
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${doctorPage.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/doctors(keyword=${keyword}, departmentId=${selectedDepartmentId}, page=${doctorPage.number - 1})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, doctorPage.totalPages - 1)}"
+                        th:classappend="${i == doctorPage.number} ? 'active'">
+                        <a class="page-link" th:href="@{/admin/doctors(keyword=${keyword}, departmentId=${selectedDepartmentId}, page=${i})}" th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${doctorPage.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/doctors(keyword=${keyword}, departmentId=${selectedDepartmentId}, page=${doctorPage.number + 1})}">Next</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

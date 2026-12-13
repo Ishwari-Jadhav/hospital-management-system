@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Prescriptions & Records')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('Medical Records & Prescriptions', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <div th:if="${#lists.isEmpty(records)}" class="card p-5 text-center text-muted">
+            <i class="bi bi-file-medical display-4 mb-2"></i>
+            <p class="mb-0">No prescriptions or clinical records available yet.</p>
+        </div>
+
+        <div class="row g-4" th:unless="${#lists.isEmpty(records)}">
+            <div class="col-md-6" th:each="rec : ${records}">
+                <div class="card card-hover h-100 p-4">
+                    <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="icon-box bg-hms-teal-soft" style="width:40px;height:40px;font-size:1rem;">
+                                <i class="bi bi-file-earmark-medical"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0" th:text="${rec.appointment.doctor.user.fullName}">Doctor</h6>
+                                <small class="text-muted" th:text="${rec.appointment.doctor.department.name}">Department</small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge badge-soft badge-soft-info tabular-nums d-block mb-1"
+                                  th:text="'Visit: ' + ${rec.appointment.appointmentDate}">Visit Date</span>
+                            <small class="text-muted tabular-nums"
+                                   th:text="'Recorded: ' + ${#temporals.format(rec.recordedAt, 'dd MMM yyyy')}"></small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="small fw-bold text-uppercase text-hms-primary mb-1">Diagnosis</div>
+                        <div class="small text-dark" th:text="${rec.diagnosis}"></div>
+                    </div>
+
+                    <div class="p-3 rounded-3 bg-light small mb-3">
+                        <div class="fw-bold text-uppercase text-hms-teal mb-1">Prescription (Rx)</div>
+                        <div style="white-space: pre-line;" th:text="${rec.prescription}"></div>
+                    </div>
+
+                    <p class="small text-muted mb-3" th:if="${rec.doctorNotes != null and !rec.doctorNotes.isEmpty()}">
+                        <strong>Advice:</strong> <span th:text="${rec.doctorNotes}"></span>
+                    </p>
+
+                    <div class="mt-auto pt-2 border-top text-end">
+                        <a th:href="@{/patient/records/{id}/print(id=${rec.id})}" class="btn btn-sm btn-hms">
+                            <i class="bi bi-printer me-1"></i> Print Prescription
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

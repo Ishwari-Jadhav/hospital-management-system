@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Billing & Invoices')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('Billing & Invoices', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <form th:action="@{/admin/bills}" method="get" class="d-flex flex-wrap gap-2">
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control" style="width: 240px;"
+                       placeholder="Search patient or doctor...">
+                <select name="status" class="form-select" style="width: 160px;" onchange="this.form.submit()">
+                    <option value="">All Invoices</option>
+                    <option th:each="ps : ${paymentStatuses}" th:value="${ps}" th:text="${ps}"
+                            th:selected="${selectedStatus != null and selectedStatus == ps}"></option>
+                </select>
+                <button type="submit" class="btn btn-outline-hms">Filter</button>
+                <a th:if="${!keyword.isEmpty() or selectedStatus != null}" th:href="@{/admin/bills}" class="btn btn-outline-secondary">Reset</a>
+            </form>
+            <span class="badge badge-soft badge-soft-info tabular-nums px-3 py-2" th:text="${billPage.totalElements} + ' Invoices'">0 Invoices</span>
+        </div>
+
+        <div class="card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Consultation</th>
+                        <th>Medicine</th>
+                        <th>Other</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(bills)}">
+                        <td colspan="9" class="text-center text-muted py-5">No invoices found.</td>
+                    </tr>
+                    <tr th:each="bill : ${bills}">
+                        <td class="text-muted fw-semibold tabular-nums">
+                            <a th:href="@{/admin/bills/{id}(id=${bill.id})}" class="text-hms-primary text-decoration-none"
+                               th:text="'INV-' + ${bill.id}">INV-1</a>
+                        </td>
+                        <td class="fw-semibold text-dark" th:text="${bill.appointment.patient.user.fullName}">Patient</td>
+                        <td class="small" th:text="${bill.appointment.doctor.user.fullName}">Doctor</td>
+                        <td class="tabular-nums">$<span th:text="${#numbers.formatDecimal(bill.consultationFee, 1, 2)}">0</span></td>
+                        <td class="tabular-nums">$<span th:text="${#numbers.formatDecimal(bill.medicineCharges, 1, 2)}">0</span></td>
+                        <td class="tabular-nums">$<span th:text="${#numbers.formatDecimal(bill.otherCharges, 1, 2)}">0</span></td>
+                        <td class="fw-bold text-hms-primary tabular-nums">$<span th:text="${#numbers.formatDecimal(bill.totalAmount, 1, 2)}">0</span></td>
+                        <td>
+                            <span class="badge badge-soft"
+                                  th:classappend="${bill.paymentStatus.name() == 'PAID' ? 'badge-soft-success' : (bill.paymentStatus.name() == 'PENDING' ? 'badge-soft-warning' : 'badge-soft-danger')}"
+                                  th:text="${bill.paymentStatus}">PENDING</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a th:href="@{/admin/bills/{id}(id=${bill.id})}" class="btn btn-sm btn-outline-hms">
+                                    Manage Items
+                                </a>
+                                <a th:href="@{/admin/bills/{id}/invoice(id=${bill.id})}" class="btn btn-sm btn-outline-hms" title="Print Invoice">
+                                    <i class="bi bi-printer"></i>
+                                </a>
+                                <form th:if="${bill.paymentStatus.name() == 'PENDING'}"
+                                      th:action="@{/admin/bills/{id}/pay(id=${bill.id})}" method="post"
+                                      onsubmit="return confirm('Mark this invoice as PAID and record demo payment?');">
+                                    <button type="submit" class="btn btn-sm btn-hms">Mark Paid</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${billPage.totalPages > 1}" class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+                <small class="text-muted tabular-nums">
+                    Showing <span th:text="${billPage.numberOfElements}">0</span> of <span th:text="${billPage.totalElements}">0</span> invoices
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${billPage.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/bills(keyword=${keyword}, status=${selectedStatus}, page=${billPage.number - 1})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, billPage.totalPages - 1)}"
+                        th:classappend="${i == billPage.number} ? 'active'">
+                        <a class="page-link" th:href="@{/admin/bills(keyword=${keyword}, status=${selectedStatus}, page=${i})}" th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${billPage.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/bills(keyword=${keyword}, status=${selectedStatus}, page=${billPage.number + 1})}">Next</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

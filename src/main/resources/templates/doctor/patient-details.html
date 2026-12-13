@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Assigned Patient Details')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('Patient Clinical Profile', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <div class="mb-3">
+            <a th:href="@{/doctor/appointments}" class="btn btn-sm btn-outline-hms">
+                <i class="bi bi-arrow-left me-1"></i> Back to Appointments
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Patient Demographics Card -->
+            <div class="col-lg-4">
+                <div class="card p-4">
+                    <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+                        <div class="avatar-circle avatar-circle-lg"
+                             th:text="${#strings.substring(patient.user.fullName, 0, 2).toUpperCase()}">PT</div>
+                        <div>
+                            <h5 class="fw-bold mb-1" th:text="${patient.user.fullName}">Patient</h5>
+                            <span class="badge badge-soft badge-soft-danger" th:text="${patient.bloodGroup} ?: 'Blood Group N/A'">O+</span>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 small">
+                        <div><span class="text-muted">Email:</span> <strong th:text="${patient.user.email}"></strong></div>
+                        <div><span class="text-muted">Phone:</span> <strong class="tabular-nums" th:text="${patient.user.phone}"></strong></div>
+                        <div><span class="text-muted">Gender:</span> <strong th:text="${patient.gender} ?: 'N/A'"></strong></div>
+                        <div><span class="text-muted">Date of Birth:</span> <strong class="tabular-nums" th:text="${patient.dateOfBirth} ?: 'N/A'"></strong></div>
+                        <div><span class="text-muted">Emergency Contact:</span> <strong class="tabular-nums" th:text="${patient.emergencyContact} ?: 'N/A'"></strong></div>
+                        <div><span class="text-muted">Address:</span> <strong th:text="${patient.address} ?: 'N/A'"></strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consultation History with This Doctor -->
+            <div class="col-lg-8">
+                <div class="card p-4">
+                    <h6 class="fw-bold mb-1">Medical Consultation History (Your Visits)</h6>
+                    <p class="text-muted small mb-4">Only consultations conducted by you for this patient are displayed.</p>
+
+                    <div th:if="${#lists.isEmpty(records)}" class="p-4 rounded-3 bg-light text-center text-muted small">
+                        No completed consultations recorded for this patient yet.
+                    </div>
+
+                    <div class="d-grid gap-3" th:unless="${#lists.isEmpty(records)}">
+                        <div class="p-3 rounded-3 border bg-white" th:each="rec : ${records}">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge badge-soft badge-soft-info tabular-nums"
+                                      th:text="${#temporals.format(rec.recordedAt, 'dd MMM yyyy HH:mm')}">Date</span>
+                                <a th:href="@{/doctor/records/{id}/print(id=${rec.id})}" class="btn btn-sm btn-outline-hms">
+                                    <i class="bi bi-printer me-1"></i> Print Rx
+                                </a>
+                            </div>
+                            <div class="small mb-1"><strong>Diagnosis:</strong> <span th:text="${rec.diagnosis}"></span></div>
+                            <div class="small mb-1"><strong>Prescription:</strong> <span style="white-space: pre-line;" th:text="${rec.prescription}"></span></div>
+                            <div class="small text-muted" th:if="${rec.doctorNotes != null and !rec.doctorNotes.isEmpty()}">
+                                <strong>Notes:</strong> <span th:text="${rec.doctorNotes}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

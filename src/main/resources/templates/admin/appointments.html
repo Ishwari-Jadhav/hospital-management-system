@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Appointment Management')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('Appointment Management', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <form th:action="@{/admin/appointments}" method="get" class="d-flex flex-wrap gap-2">
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control" style="width: 220px;"
+                       placeholder="Search patient, doctor...">
+                <select name="status" class="form-select" style="width: 170px;">
+                    <option value="">All Statuses</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                            th:selected="${selectedStatus != null and selectedStatus == s}"></option>
+                </select>
+                <input type="date" name="date" th:value="${selectedDate}" class="form-control" style="width: 165px;">
+                <button type="submit" class="btn btn-outline-hms">Filter</button>
+                <a th:if="${!keyword.isEmpty() or selectedStatus != null or selectedDate != null}"
+                   th:href="@{/admin/appointments}" class="btn btn-outline-secondary">Reset</a>
+            </form>
+            <span class="badge badge-soft badge-soft-info tabular-nums px-3 py-2"
+                  th:text="${appointmentPage.totalElements} + ' Matching'">0 Matching</span>
+        </div>
+
+        <div class="card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Doctor &amp; Dept</th>
+                        <th>Schedule</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th class="text-end">Controls</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(appointments)}">
+                        <td colspan="7" class="text-center text-muted py-5">No appointments match the current filter.</td>
+                    </tr>
+                    <tr th:each="appt : ${appointments}">
+                        <td class="text-muted fw-semibold tabular-nums" th:text="'#' + ${appt.id}">#1</td>
+                        <td class="fw-semibold text-dark" th:text="${appt.patient.user.fullName}">Patient</td>
+                        <td>
+                            <div class="fw-medium" th:text="${appt.doctor.user.fullName}">Doctor</div>
+                            <small class="text-muted" th:text="${appt.doctor.department.name}">Dept</small>
+                        </td>
+                        <td class="tabular-nums small">
+                            <div th:text="${appt.appointmentDate}">Date</div>
+                            <span class="text-muted" th:text="${appt.appointmentTime}">Time</span>
+                        </td>
+                        <td class="small text-muted" style="max-width: 240px;" th:text="${appt.reason}">Reason</td>
+                        <td>
+                            <span class="badge badge-soft"
+                                  th:classappend="${appt.status.name() == 'PENDING' ? 'badge-soft-warning' : (appt.status.name() == 'CONFIRMED' ? 'badge-soft-info' : (appt.status.name() == 'COMPLETED' ? 'badge-soft-success' : 'badge-soft-danger'))}"
+                                  th:text="${appt.status}">STATUS</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1" th:if="${appt.status.name() != 'COMPLETED'}">
+                                <form th:if="${appt.status.name() == 'PENDING'}"
+                                      th:action="@{/admin/appointments/{id}/status(id=${appt.id})}" method="post">
+                                    <input type="hidden" name="status" value="CONFIRMED">
+                                    <button type="submit" class="btn btn-sm btn-outline-hms">Confirm</button>
+                                </form>
+                                <form th:if="${appt.status.name() != 'CANCELLED'}"
+                                      th:action="@{/admin/appointments/{id}/status(id=${appt.id})}" method="post"
+                                      onsubmit="return confirm('Cancel this appointment?');">
+                                    <input type="hidden" name="status" value="CANCELLED">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">Cancel</button>
+                                </form>
+                                <form th:action="@{/admin/appointments/{id}/delete(id=${appt.id})}" method="post"
+                                      onsubmit="return confirm('Permanently delete this appointment?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Appointment">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            <span th:if="${appt.status.name() == 'COMPLETED'}" class="small text-muted">Closed</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${appointmentPage.totalPages > 1}" class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+                <small class="text-muted tabular-nums">
+                    Showing <span th:text="${appointmentPage.numberOfElements}">0</span> of <span th:text="${appointmentPage.totalElements}">0</span> appointments
+                </small>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${appointmentPage.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/appointments(keyword=${keyword}, status=${selectedStatus}, date=${selectedDate}, page=${appointmentPage.number - 1})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, appointmentPage.totalPages - 1)}"
+                        th:classappend="${i == appointmentPage.number} ? 'active'">
+                        <a class="page-link" th:href="@{/admin/appointments(keyword=${keyword}, status=${selectedStatus}, date=${selectedDate}, page=${i})}" th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${appointmentPage.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/appointments(keyword=${keyword}, status=${selectedStatus}, date=${selectedDate}, page=${appointmentPage.number + 1})}">Next</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

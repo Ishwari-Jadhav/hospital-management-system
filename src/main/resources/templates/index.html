@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Expert Care. Every Specialty.')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<!-- Architectural Sky-Blue Full-Bleed Hospital Hero -->
+<section class="oryn-hero">
+    <nav th:replace="~{fragments/layout :: heroNavbar}"></nav>
+
+    <div class="container py-5 my-auto position-relative" style="z-index: 5;">
+        <div class="row">
+            <div class="col-lg-8">
+                <h1 class="oryn-hero-title mb-4">
+                    Expert Care.<br>
+                    Every Specialty.<br>
+                    One Trusted Hospital.
+                </h1>
+
+                <!-- Two-Tab Segmented Search Widget -->
+                <div class="oryn-search-widget">
+                    <div class="oryn-search-tabs" role="tablist">
+                        <button type="button" class="oryn-search-tab active" data-hero-tab="specialties">
+                            Specialties &amp; Care
+                        </button>
+                        <button type="button" class="oryn-search-tab" data-hero-tab="doctors">
+                            Doctors
+                        </button>
+                    </div>
+
+                    <form id="heroSearchForm" class="oryn-search-bar" action="/departments" method="get">
+                        <i class="bi bi-search text-muted ms-2"></i>
+                        <input id="heroSearchInput" type="text" class="form-control"
+                               placeholder="e.g., Cardiology, Neurology, Orthopedics...">
+                        <button type="submit" class="oryn-search-submit" aria-label="Search">
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </form>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2 pt-1">
+                        <a th:each="dept, iter : ${departments}"
+                           th:if="${iter.index < 3}"
+                           th:href="@{/doctors(departmentId=${dept.id})}"
+                           th:text="${dept.name}"
+                           class="oryn-hero-chip">
+                            Cardiology
+                        </a>
+                        <a th:href="@{/doctors}" class="text-white small text-decoration-none ms-1 fw-medium">
+                            Find by specialty &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Frosted Ticker Bar -->
+    <div class="oryn-hero-ticker position-relative" style="z-index: 5;">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <span>&bull;&nbsp; Experienced Specialists</span>
+                <span>&bull;&nbsp; Advanced Diagnostics</span>
+                <span>&bull;&nbsp; Comprehensive Treatment</span>
+                <span>&bull;&nbsp; Compassionate Support</span>
+                <span>&bull;&nbsp; 24/7 Emergency Readiness</span>
+                <span>&bull;&nbsp; Patient-First Care</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 01 — Specialties Architectural Index -->
+<section class="py-5 bg-white" data-reveal>
+    <div class="container py-3">
+        <div class="oryn-rule mb-5"></div>
+
+        <div class="text-center mb-4">
+            <span class="oryn-eyebrow">01 &mdash; Specialties</span>
+        </div>
+
+        <div class="oryn-spec-wall mb-4" data-reveal data-reveal-delay="1">
+            <a th:each="dept, iter : ${departments}"
+               th:href="@{/doctors(departmentId=${dept.id})}"
+               th:text="${dept.name}"
+               class="oryn-spec-item"
+               th:classappend="${iter.index % 3 == 1} ? 'framed' : ''">
+                Cardiology
+            </a>
+        </div>
+
+        <div class="text-center pt-2 pb-4">
+            <a th:href="@{/departments}" class="text-dark small fw-semibold text-decoration-none">
+                View All Specialties <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <!-- 4-Column Crosshair Credibility Metrics -->
+        <div class="oryn-grid-frame mt-4" data-reveal data-reveal-delay="2">
+            <div class="row g-0">
+                <div class="col-6 col-lg-3 oryn-grid-cell">
+                    <div class="display-6 fw-normal text-dark mb-2 tabular-nums">No. 1</div>
+                    <div class="oryn-eyebrow">In Integrated Digital Hospital Care</div>
+                </div>
+                <div class="col-6 col-lg-3 oryn-grid-cell">
+                    <div class="display-6 fw-normal text-dark mb-2 tabular-nums">
+                        <span th:text="${#lists.size(departments)}">6</span>+
+                    </div>
+                    <div class="oryn-eyebrow">Specialized Clinical Departments</div>
+                </div>
+                <div class="col-6 col-lg-3 oryn-grid-cell">
+                    <div class="display-6 fw-normal text-dark mb-2 tabular-nums">
+                        <span th:text="${#lists.size(doctors)}">8</span>+
+                    </div>
+                    <div class="oryn-eyebrow">Board-Certified Attending Doctors</div>
+                </div>
+                <div class="col-6 col-lg-3 oryn-grid-cell">
+                    <div class="display-6 fw-normal text-dark mb-2 tabular-nums">24/7</div>
+                    <div class="oryn-eyebrow">Emergency &amp; Conflict-Free Booking</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 02 — Comfortable Patient Care Environment Banner -->
+<section class="oryn-photo-banner py-5" data-reveal>
+    <div class="container d-flex flex-column justify-content-between flex-grow-1 py-2">
+        <div>
+            <span class="oryn-eyebrow text-white opacity-75">02 &mdash; Credibility &amp; Environment</span>
+            <h2 class="oryn-heading text-white mt-2 fs-3" style="max-width: 560px;">
+                Comfortable Patient Care Built On Clinical Precision.
+            </h2>
+        </div>
+
+        <div class="row justify-content-end mt-5 pt-5">
+            <div class="col-lg-5 text-lg-start">
+                <p class="small text-white opacity-90 mb-3">
+                    Dedicated inpatient suites, rapid digital diagnostics, and attentive specialist teams designed to support comfort, dignity, and measurable recovery.
+                </p>
+                <a th:href="@{/about}" class="btn btn-hero-white btn-sm px-3 py-2">
+                    Learn More <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 03 — Why Choose Us -->
+<section class="py-5 bg-white" data-reveal>
+    <div class="container py-3">
+        <div class="mb-2">
+            <span class="oryn-eyebrow">03 &mdash; Why Choose Us</span>
+        </div>
+        <div class="row align-items-end g-3 pb-4 mb-2 border-bottom">
+            <div class="col-lg-6">
+                <h2 class="oryn-heading fs-2 mb-0">The Standard Of Care You Deserve.</h2>
+            </div>
+            <div class="col-lg-6 text-lg-end">
+                <p class="small text-muted mb-0">
+                    Purpose-built digital scheduling, verified specialist access, and unified medical records.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4 pt-3">
+            <div class="col-md-6 col-lg-3" data-reveal>
+                <div class="h-100 pe-lg-2">
+                    <div class="oryn-num-index mb-4">001</div>
+                    <div class="fs-2 text-dark mb-3"><i class="bi bi-people"></i></div>
+                    <h6 class="oryn-heading fs-6 mb-2">Expert Medical Team</h6>
+                    <p class="small text-muted mb-0">
+                        Experienced specialists dedicated to accurate diagnosis and personalized evidence-based treatment.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3" data-reveal data-reveal-delay="1">
+                <div class="h-100 pe-lg-2">
+                    <div class="oryn-num-index mb-4">002</div>
+                    <div class="fs-2 text-dark mb-3"><i class="bi bi-cpu"></i></div>
+                    <h6 class="oryn-heading fs-6 mb-2">Advanced Technology</h6>
+                    <p class="small text-muted mb-0">
+                        Conflict-free slot scheduling, electronic prescriptions, and itemized diagnostic billing in one workflow.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3" data-reveal data-reveal-delay="2">
+                <div class="h-100 pe-lg-2">
+                    <div class="oryn-num-index mb-4">003</div>
+                    <div class="fs-2 text-dark mb-3"><i class="bi bi-heart-pulse"></i></div>
+                    <h6 class="oryn-heading fs-6 mb-2">Compassionate Care</h6>
+                    <p class="small text-muted mb-0">
+                        A patient-first clinical culture built around transparency, comfort, and respectful communication.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3" data-reveal data-reveal-delay="3">
+                <div class="h-100">
+                    <div class="oryn-num-index mb-4">004</div>
+                    <div class="fs-2 text-dark mb-3"><i class="bi bi-diagram-3"></i></div>
+                    <h6 class="oryn-heading fs-6 mb-2">Connected Care</h6>
+                    <p class="small text-muted mb-0">
+                        Coordinated appointments, physician notes, and payment records accessible anytime from your portal.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 04 — Featured Specialists -->
+<section class="py-5 section-muted border-top border-bottom" data-reveal>
+    <div class="container py-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="oryn-eyebrow">04 &mdash; Medical Directory</span>
+                <h2 class="oryn-heading fs-2 mt-2 mb-1">Featured Specialists.</h2>
+                <p class="small text-muted mb-0">Compare consultation hours, clinical departments, and book directly online.</p>
+            </div>
+            <a th:href="@{/doctors}" class="btn btn-outline-hms btn-sm px-3 py-2">
+                Full Doctor Directory <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" th:each="doc : ${doctors}">
+                <div class="card card-hover h-100 p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="avatar-circle" th:text="${#strings.substring(doc.user.fullName, 0, 2).toUpperCase()}">DR</div>
+                        <div>
+                            <h5 class="fw-bold fs-6 mb-1" th:text="${doc.user.fullName}">Dr. Aarav Sharma</h5>
+                            <span class="badge badge-soft badge-soft-info" th:text="${doc.department.name}">Cardiology</span>
+                        </div>
+                    </div>
+
+                    <div class="small text-muted mb-3">
+                        <div class="fw-semibold text-dark" th:text="${doc.specialization}">Specialization</div>
+                        <span th:text="${doc.qualification}">MD</span> &bull;
+                        <span th:text="${doc.experienceYears}">10</span>+ years experience
+                    </div>
+
+                    <div class="p-2 px-3 rounded bg-light border small mb-3">
+                        <div><i class="bi bi-calendar3 text-hms-primary me-2"></i><span th:text="${doc.availableDays}">Mon - Fri</span></div>
+                        <div><i class="bi bi-clock text-hms-teal me-2"></i><span th:text="${doc.availableTimeSlot}">09:00 AM - 03:00 PM</span></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
+                        <div>
+                            <span class="oryn-eyebrow d-block" style="font-size: 0.65rem;">Consultation</span>
+                            <span class="fs-5 fw-bold text-dark tabular-nums">$<span th:text="${doc.consultationFee}">80.00</span></span>
+                        </div>
+                        <a th:href="@{/patient/appointments/book(doctorId=${doc.id})}" class="btn btn-hms btn-sm">
+                            Book Visit <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 05 — Patient Stories -->
+<section class="py-5 bg-white" data-reveal>
+    <div class="container py-3">
+        <div class="mb-4">
+            <span class="oryn-eyebrow">05 &mdash; Patient Stories</span>
+            <h2 class="oryn-heading fs-2 mt-2 mb-0">What Our Patients Say.</h2>
+        </div>
+
+        <div class="oryn-grid-frame bg-light bg-opacity-50" data-reveal data-reveal-delay="1">
+            <div class="row g-0">
+                <div class="col-lg-4 oryn-grid-cell d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="fs-2 text-muted mb-3">&ldquo;</div>
+                        <h6 class="fw-bold mb-2">Exceptional Care That Made All the Difference.</h6>
+                        <p class="small text-muted mb-4">
+                            Booking with a cardiologist took less than a minute, and having my digital prescription and invoice right inside the patient portal made follow-up effortless.
+                        </p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 pt-3 border-top">
+                        <div class="avatar-circle" style="width: 36px; height: 36px; font-size: 0.78rem;">SJ</div>
+                        <div class="small">
+                            <div class="fw-semibold text-dark">Sarah Johnson</div>
+                            <span class="text-muted">Cardiology Patient (Demo)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 oryn-grid-cell d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="fs-2 text-muted mb-3">&ldquo;</div>
+                        <h6 class="fw-bold mb-2">Outstanding Medical Care Beyond Expectations.</h6>
+                        <p class="small text-muted mb-4">
+                            From my initial orthopedic consultation to diagnostic imaging and itemized billing, every team member communicated clearly with zero hidden delays.
+                        </p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 pt-3 border-top">
+                        <div class="avatar-circle" style="width: 36px; height: 36px; font-size: 0.78rem;">JW</div>
+                        <div class="small">
+                            <div class="fw-semibold text-dark">James Wilson</div>
+                            <span class="text-muted">Orthopedics Patient (Demo)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 oryn-grid-cell d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="fs-2 text-muted mb-3">&ldquo;</div>
+                        <h6 class="fw-bold mb-2">Compassionate Specialists Who Truly Listen.</h6>
+                        <p class="small text-muted mb-4">
+                            I felt heard throughout my neurology visit. My doctor walked through every option clearly and uploaded detailed notes straight to my medical history.
+                        </p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 pt-3 border-top">
+                        <div class="avatar-circle" style="width: 36px; height: 36px; font-size: 0.78rem;">DR</div>
+                        <div class="small">
+                            <div class="fw-semibold text-dark">Daniel Roberts</div>
+                            <span class="text-muted">Neurology Patient (Demo)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 06 — Find Us & Campus Location -->
+<section class="py-5 section-muted border-top" data-reveal>
+    <div class="container py-3">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-5">
+                <span class="oryn-eyebrow">06 &mdash; Find Us</span>
+                <h2 class="oryn-heading fs-2 mt-2 mb-3">Care Is Closer Than You Think.</h2>
+                <p class="small text-muted mb-4">
+                    Visit CarePulse Medical Center for scheduled specialist consultations or walk-in 24/7 emergency triage.
+                </p>
+
+                <div class="oryn-grid-frame bg-white mb-4">
+                    <div class="row g-0">
+                        <div class="col-sm-6 oryn-grid-cell p-3">
+                            <div class="oryn-eyebrow mb-1" style="font-size: 0.65rem;">Contact</div>
+                            <div class="small fw-semibold text-dark">+1 (555) 234-8900</div>
+                        </div>
+                        <div class="col-sm-6 oryn-grid-cell p-3">
+                            <div class="oryn-eyebrow mb-1" style="font-size: 0.65rem;">Opening Hours</div>
+                            <div class="small fw-semibold text-dark">24/7 &mdash; Emergency Care</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/patient/appointments/book}" class="btn btn-outline-hms">
+                        Book an Appointment
+                    </a>
+                    <a th:href="@{/login}" class="btn btn-hms">
+                        Portal Sign In <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="oryn-map-panel p-4 d-flex flex-column justify-content-between">
+                    <div class="oryn-map-road-h" style="top: 32%;"></div>
+                    <div class="oryn-map-road-h" style="top: 68%;"></div>
+                    <div class="oryn-map-road-v" style="left: 28%;"></div>
+                    <div class="oryn-map-road-v" style="left: 72%;"></div>
+
+                    <div class="position-relative text-end" style="z-index: 2;">
+                        <span class="badge bg-white text-dark border px-3 py-2">
+                            <i class="bi bi-hospital text-hms-primary me-1"></i> Medical District Campus
+                        </span>
+                    </div>
+
+                    <div class="position-relative text-center my-4" style="z-index: 2;">
+                        <div class="d-inline-flex flex-column align-items-center bg-white border px-3 py-2 shadow-sm rounded">
+                            <span class="badge bg-dark mb-1"><i class="bi bi-geo-alt-fill me-1"></i> CarePulse</span>
+                            <span class="small fw-bold text-dark">CarePulse Medical Center</span>
+                            <span class="text-muted" style="font-size: 0.72rem;">120 HealthCare Way</span>
+                        </div>
+                    </div>
+
+                    <div class="position-relative bg-white border p-3 rounded shadow-sm" style="z-index: 2;">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <div class="oryn-eyebrow" style="font-size: 0.65rem;">Hospital Address</div>
+                                <div class="small fw-semibold text-dark">120 HealthCare Way, Suite 100 &bull; Open 24 Hours</div>
+                            </div>
+                            <a th:href="@{/about}" class="btn btn-hms btn-sm">
+                                Hospital Info <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: publicFooter}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

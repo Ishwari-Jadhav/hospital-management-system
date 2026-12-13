@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Consultation History')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('Medical Consultation History', ${activePage}, ~{::content})}">
+    <div th:fragment="content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div class="input-group" style="max-width: 340px;">
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input id="tableSearch" type="text" class="form-control border-start-0" placeholder="Search patient, diagnosis, Rx...">
+            </div>
+            <span class="badge badge-soft badge-soft-info tabular-nums px-3 py-2"
+                  th:text="${#lists.size(records)} + ' Completed Records'">0 Records</span>
+        </div>
+
+        <div class="card overflow-hidden">
+            <div class="table-responsive">
+                <table id="searchableTable" class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>Date Recorded</th>
+                        <th>Patient</th>
+                        <th>Diagnosis</th>
+                        <th>Prescription</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(records)}" data-empty-row="true">
+                        <td colspan="5" class="text-center text-muted py-5">No completed consultations recorded yet.</td>
+                    </tr>
+                    <tr th:each="rec : ${records}">
+                        <td class="tabular-nums small" th:text="${#temporals.format(rec.recordedAt, 'dd MMM yyyy')}">Date</td>
+                        <td>
+                            <a th:href="@{/doctor/patients/{id}(id=${rec.appointment.patient.id})}"
+                               class="fw-semibold text-hms-primary text-decoration-none"
+                               th:text="${rec.appointment.patient.user.fullName}">Patient</a>
+                        </td>
+                        <td class="small" style="max-width: 240px;" th:text="${rec.diagnosis}">Diagnosis</td>
+                        <td class="small text-muted" style="max-width: 260px;" th:text="${rec.prescription}">Prescription</td>
+                        <td class="text-end">
+                            <a th:href="@{/doctor/appointments/{id}/record(id=${rec.appointment.id})}"
+                               class="btn btn-sm btn-outline-hms me-1">Edit</a>
+                            <a th:href="@{/doctor/records/{id}/print(id=${rec.id})}"
+                               class="btn btn-sm btn-hms">
+                                <i class="bi bi-printer me-1"></i>Print Rx
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
