@@ -1,0 +1,9 @@
+.git/
+target/
+.idea/
+.vscode/
+.settings/
+*.log
+*.iml
+.DS_Store
+Thumbs.db
